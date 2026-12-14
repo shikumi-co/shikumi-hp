@@ -2,6 +2,8 @@
 
 このリポジトリの `main` に push すると、数分で https://shikumi-co.jp/ に公開されます（GitHub Pages）。
 
+独自ドメイン shikumi-co.jp は、組織（shikumi-co）の Settings › Pages で確認済み（Verified）にしてあります。外すと公開のたびにドメインが外れ、HP が「Site not found」になるので、消さないでください。
+
 ## しくみ
 
 - ページの元データは **`_src/build.py` の1ファイル**です。文言・デザイン・ページ構成はすべてここに書いてあります。
