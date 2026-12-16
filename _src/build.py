@@ -486,12 +486,14 @@ def phead(U, crumbs, h1, lead='', extra='', small=False, center=False):
 ORG_LD = '<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"株式会社シクミ","alternateName":"shikumi inc.","url":"https://shikumi-co.jp/","logo":"https://shikumi-co.jp/apple-touch-icon.png","email":"info@shikumi-co.jp","description":"AI導入支援（業務フローの改善・御社専用ツールの開発）とAI研修","address":{"@type":"PostalAddress","addressRegion":"東京都","addressLocality":"渋谷区","streetAddress":"桜丘町18-4 二宮ビル1F","addressCountry":"JP"},"founder":{"@type":"Person","name":"石井由哉"},"foundingDate":"2026"}</script>'
 
 # PR TIMES 経由で来た人にだけ「詳細のご案内」の窓を読み込む（本番だけ・全ページ共通）
+# 窓を早く出すため <head> の先頭で読み込みを始める（フォントの CSS を待たない）。窓は本文ができてから自分で表示する。
 # リンクの末尾が utm_source=prtimes のとき、または30日以内に PR TIMES から来たことがある人だけ。ふつうに来た人には何も出さない。
 WIDGET_SRC = 'https://script.google.com/macros/s/AKfycbz-ViCfP2HzEC_N_fgqP3K2O2iyx47-BD6POtYbLniw46Ovmf4qgUdCAY-j240BZHAl/exec?f=widget'
 WIDGET = ('<script>(function(){try{var s=new URLSearchParams(location.search).get("utm_source"),'
           'a=JSON.parse(localStorage.getItem("shikumi_widget_attr")||"null");'
           'if(s!=="prtimes"&&!(!s&&a&&a.source==="prtimes"&&Date.now()-a.at<2592e6))return}catch(e){return}'
-          'var j=document.createElement("script");j.src="%s";j.async=true;document.body.appendChild(j)})()</script>' % WIDGET_SRC)
+          'var h=document.head,l=document.createElement("link");l.rel="preconnect";l.href="https://script.googleusercontent.com";h.appendChild(l);'
+          'var j=document.createElement("script");j.src="%s";j.async=true;h.appendChild(j)})()</script>' % WIDGET_SRC)
 
 def page(path, title, desc, cur, body, head='', tail=''):
     depth = path.count('/')
@@ -500,12 +502,12 @@ def page(path, title, desc, cur, body, head='', tail=''):
     url = SITE + '/' + path.replace('index.html', '')
     meta = ''
     if PROD:
-        meta = ('<link rel="canonical" href="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s">'
+        meta = WIDGET + ('<link rel="canonical" href="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s">'
                 '<meta property="og:type" content="website"><meta property="og:url" content="%s"><meta property="og:image" content="%s/apple-touch-icon.png">'
                 '<meta property="og:site_name" content="株式会社シクミ"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">'
                 '<link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
                 % (url, title, desc, url, SITE)) + (ORG_LD if path == 'index.html' else '') + head
-    js = ('<script>window.SHIKUMI_FORM=1</script>' + JS + '<script src="/assets/form.js?v=20261210"></script>' + WIDGET) if PROD else JS
+    js = ('<script>window.SHIKUMI_FORM=1</script>' + JS + '<script src="/assets/form.js?v=20261210"></script>') if PROD else JS
     html = ('<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<title>%s</title><meta name="description" content="%s">%s'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
