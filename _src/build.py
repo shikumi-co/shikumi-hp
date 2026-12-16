@@ -489,7 +489,7 @@ ORG_LD = '<script type="application/ld+json">{"@context":"https://schema.org","@
 # 窓を早く出すため <head> の先頭で読み込みを始める（フォントの CSS を待たない）。窓は本文ができてから自分で表示する。
 # 窓の本体は _src/assets/widget.js（Apps Script の窓の写し。待ち時間だけ短くしてある）。窓を直すときは Apps Script 側と両方を直す。
 # リンクの末尾が utm_source=prtimes のとき、または30日以内に PR TIMES から来たことがある人だけ。ふつうに来た人には何も出さない。
-WIDGET_SRC = '/assets/widget.js?v=20261216'
+WIDGET_SRC = '/assets/widget.js?v=20261216-2'
 WIDGET = ('<script>(function(){try{var s=new URLSearchParams(location.search).get("utm_source"),'
           'a=JSON.parse(localStorage.getItem("shikumi_widget_attr")||"null");'
           'if(s!=="prtimes"&&!(!s&&a&&a.source==="prtimes"&&Date.now()-a.at<2592e6))return}catch(e){return}'
