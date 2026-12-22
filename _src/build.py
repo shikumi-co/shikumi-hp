@@ -1044,7 +1044,7 @@ NEWS = [('2026.09.24', '000000057', '【不動産会社の経営者必見】「�
         ('2026.08.26', '000000034', '夜22時に届いた反響が、翌朝8時半には返信案になっている。不動産会社向け無料レポート『反響対応、24時間以内に返せていますか』を公開'),
         ('2026.08.21', '000000016', '採用の前に、社内から「1人分」を取り出す。不動産業界向け無料レポート『人手不足の不動産会社が、採用の前にやるべき「AIで1人分」の作り方』を公開'),
         ('2026.08.14', '000000010', '「AIを使っている」と「AIが働いている」は違う。不動産業界向け無料レポート『そのAI、チャット画面で終わっていませんか？』を公開')]
-# コーポレート（自社サイト内の記事ページで読むお知らせ）。slug, 日付, タイトル, 本文HTML
+# 自社サイト内の記事ページで読むお知らせ。slug, 日付, タイトル, 本文HTML（種類は下の PRESS で決まる）
 # ※ 下の年末年始は枠だけの下書き（日付は未確定）。本番に出す前に必ず日付を入れる。
 CORP = [('ishin-teikei', '2026.12.18', 'イシン株式会社との業務提携のお知らせ',
          '<p><img src="{U}assets/news_ishin.jpg" alt="SHIKUMI と Ishin のロゴ" width="1084" height="698"></p>'
@@ -1074,12 +1074,15 @@ CORP = [('ishin-teikei', '2026.12.18', 'イシン株式会社との業務提携�
          '<p>平素より格別のご高配を賜り、厚く御礼申し上げます。</p><p>誠に勝手ながら、下記の期間を年末年始の休業とさせていただきます。</p>'
          '<table class="tb kv" style="margin:28px 0"><tr><th>休業期間</th><td>2026年12月29日（火）〜 2027年1月4日（月）</td></tr><tr><th>営業開始</th><td>2027年1月5日（火）より通常どおり</td></tr></table>'
          '<p>休業期間中にいただいたお問い合わせには、営業開始日以降に順次ご連絡いたします。ご不便をおかけしますが、何卒よろしくお願い申し上げます。</p>')]
-items = [(d, '<a data-cat="corp" href="{U}news/%s/index.html"><span class="meta"><time>%s</time><span class="cat">コーポレート</span></span><strong>%s</strong><i>→</i></a>' % (sl, d, t)) for sl, d, t, b in CORP]
+# 種類が「プレスリリース」の記事（slug）。ここに無い記事は「コーポレート」になる。
+PRESS = {'ishin-teikei'}
+def ncat(sl): return ('pr', 'プレスリリース') if sl in PRESS else ('corp', 'コーポレート')
+items = [(d, '<a data-cat="%s" href="{U}news/%s/index.html"><span class="meta"><time>%s</time><span class="cat">%s</span></span><strong>%s</strong><i>→</i></a>' % (ncat(sl)[0], sl, d, ncat(sl)[1], t)) for sl, d, t, b in CORP]
 # 12/10：PR TIMES のプレスリリースは一覧に載せない
 rows = ''.join(h for d, h in sorted(items, key=lambda x: x[0], reverse=True))
 for sl, d, t, b in CORP:
     page('news/%s/index.html' % sl, t + '｜株式会社シクミ', t, 'news',
-         phead('{U}', ['<a href="{U}news/index.html">お知らせ</a>', t], t, '', '<p style="margin-top:6px;font-weight:700"><time>%s</time>　<span style="font-size:.78rem;border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;background:#fff">コーポレート</span></p>' % d, True) + """
+         phead('{U}', ['<a href="{U}news/index.html">お知らせ</a>', t], t, '', '<p style="margin-top:6px;font-weight:700"><time>%s</time>　<span style="font-size:.78rem;border:1.5px solid var(--ink);border-radius:999px;padding:2px 12px;background:#fff">%s</span></p>' % (d, ncat(sl)[1]), True) + """
 <section class="sec" style="padding-top:0"><div class="w"><div class="art">""" + b + """<p style="margin-top:36px;text-align:right">株式会社シクミ</p>
 <p style="margin-top:clamp(36px,5vw,64px)"><a class="arrow" href="{U}news/index.html"><i>←</i>お知らせ一覧へ</a></p></div></div></section>""")
 page('news/index.html', 'お知らせ｜株式会社シクミ', '株式会社シクミからのお知らせ。', 'news',
