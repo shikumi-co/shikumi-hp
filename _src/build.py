@@ -515,7 +515,7 @@ def page(path, title, desc, cur, body, head='', tail=''):
                 '<meta property="og:site_name" content="株式会社シクミ"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">'
                 '<link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">'
                 % (url, title, desc, url, SITE)) + (ORG_LD if path == 'index.html' else '') + head
-    js = ('<script>window.SHIKUMI_FORM=1</script>' + JS + '<script src="/assets/form.js?v=20261210"></script>') if PROD else JS
+    js = ('<script>window.SHIKUMI_FORM=1</script>' + JS + '<script src="/assets/form.js?v=20261224"></script>') if PROD else JS
     html = ('<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<title>%s</title><meta name="description" content="%s">%s'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -1003,6 +1003,7 @@ page('contact/index.html', 'お問い合わせ｜株式会社シクミ', '無料
     </div>
     <label><span>ご相談の種類</span><select id="c-type" name="type"><option>無料相談を受けたい</option><option>AI研修について相談したい</option><option>ツール・事例について聞きたい</option><option>その他</option></select></label>
     <label><span>ご相談内容<small>必須</small></span><textarea id="c-body" name="body" required placeholder="例：契約書の入力に毎日2時間かかっています。自動化できるか相談したいです。"></textarea></label>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>空欄のまま<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-fill" type="submit">送信する</button>
     <p class="fine">送信いただいた情報はご連絡と提案の準備にのみ使用し、第三者に提供しません。</p>
     <p class="ok" id="ctOk">送信しました。1営業日以内に石井からご連絡します。</p>
@@ -1030,9 +1031,10 @@ page('download/index.html', '資料ダウンロード｜株式会社シクミ', 
       <label><input id="f-d2" type="checkbox" name="doc" value="all"> 準備中の資料ができたら送ってほしい</label>
     </div>
     <label><span>ひとこと（任意）</span><textarea id="f-note" name="note" placeholder="例：追客メールの自動化に興味があります"></textarea></label>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>空欄のまま<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-fill" type="submit">資料リンクをメールで受け取る</button>
     <p class="fine">送信いただいた情報は資料のご案内とご連絡にのみ使用し、第三者に提供しません。</p>
-    <p class="ok" id="dlOk">送信しました。数分以内に資料のリンクをお送りします。</p>
+    <p class="ok" id="dlOk">送信しました。担当から資料をメールでお送りします。</p>
     <p class="ng">送信できませんでした。お手数ですが info@shikumi-co.jp へ直接ご連絡ください。</p>
   </form>
 </div></div></section>""")

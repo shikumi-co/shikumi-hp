@@ -439,6 +439,7 @@ p{margin:0}
     </div>
     <label><span>ご相談の種類</span><select id="c-type" name="type"><option>無料相談を受けたい</option><option>AI研修について相談したい</option><option>ツール・事例について聞きたい</option><option>その他</option></select></label>
     <label><span>ご相談内容<small>必須</small></span><textarea id="c-body" name="body" required placeholder="例：契約書の入力に毎日2時間かかっています。自動化できるか相談したいです。"></textarea></label>
+    <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>空欄のまま<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-fill" type="submit">送信する</button>
     <p class="fine">送信いただいた情報はご連絡と提案の準備にのみ使用し、第三者に提供しません。</p>
     <p class="ok" id="ctOk">送信しました。1営業日以内に石井からご連絡します。</p>
@@ -460,4 +461,4 @@ var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isInter
 els.forEach(function(e){io.observe(e)});
 var io2=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){setTimeout(function(){x.target.classList.add('go')},250);io2.unobserve(x.target)}})},{threshold:.3});
 mks.forEach(function(m){io2.observe(m)});
-})();</script><script src="/assets/form.js?v=20261210"></script></body></html>
+})();</script><script src="/assets/form.js?v=20261224"></script></body></html>
