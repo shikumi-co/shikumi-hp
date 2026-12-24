@@ -1006,7 +1006,7 @@ page('contact/index.html', 'お問い合わせ｜株式会社シクミ', '無料
     <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>空欄のまま<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <button class="btn btn-fill" type="submit">送信する</button>
     <p class="fine">送信いただいた情報はご連絡と提案の準備にのみ使用し、第三者に提供しません。</p>
-    <p class="ok" id="ctOk">送信しました。1営業日以内に石井からご連絡します。</p>
+    <p class="ok" id="ctOk">送信しました。ご入力のメールアドレスに、ご案内をお送りしました。</p>
     <p class="ng">送信できませんでした。お手数ですが info@shikumi-co.jp へ直接ご連絡ください。</p>
   </form>
 </div></div></section>""")
