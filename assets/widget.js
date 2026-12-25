@@ -1,6 +1,8 @@
 /* PR TIMES 経由の「詳細のご案内」の窓。Apps Script の窓（exec?f=widget）の写しを、早く出すためにこのサイトから配る。
  * Apps Script 側と違うのは、開くまでの待ち時間（autoOpenDelayMs）を 1200 → 300 にしたところだけ。
- * 窓の文言や質問を直したときは、Apps Script 側とこのファイルの両方を直す。 */
+ * 窓の文言や質問を直したときは、Apps Script 側とこのファイルの両方を直す。
+ * もう1つの違い：役職は任意（「飛ばす」）。受け取り側は役職が空だと受け付けないので、飛ばした人は「（未記入）」で送る。
+ * 窓の動き（開いた・何問目まで答えた・閉じた・送った）は、ページに Google アナリティクス（gtag）があればそこへ送る。無ければ何もしない。 */
 (function () {
   'use strict';
   if (window.__shikumiWidget) return;
@@ -11,7 +13,7 @@
   var QS = [
     { k: 'company', q: 'まず、ご会社名を教えてください。', label: 'ご会社名', ph: '例）株式会社〇〇', type: 'text', ac: 'organization' },
     { k: 'name', q: 'ありがとうございます。お名前を教えてください。', label: 'お名前', ph: '例）山田 太郎', type: 'text', ac: 'name' },
-    { k: 'title', q: '役職を教えてください。', label: '役職', ph: '例）営業部長', type: 'text', ac: 'organization-title' },
+    { k: 'title', q: '役職を教えてください。なければ「飛ばす」を押してください。', label: '役職（任意）', ph: '例）営業部長', type: 'text', ac: 'organization-title', opt: true },
     { k: 'phone', q: '日中つながりやすいお電話番号は？', label: 'お電話番号', ph: '例）03-1234-5678', type: 'tel', ac: 'tel' },
     { k: 'email', q: '最後に、詳細をお送りするメールアドレスを教えてください。', label: 'メールアドレス', ph: '例）yamada@example.co.jp', type: 'email', ac: 'email' }
   ];
@@ -42,6 +44,9 @@
   var special = !!CFG.autoOpenSource && attr.source === CFG.autoOpenSource;
   var autoOpen = !!landedSource && landedSource === CFG.autoOpenSource && get('session', 'closed') !== '1';
   if (!special && !CFG.showButtonForAll) return;
+
+  var SKIP = '（未記入）';
+  function track(name, p) { try { if (typeof window.gtag === 'function') window.gtag('event', name, p || {}); } catch (e) { /* 数えられなくても動かす */ } }
 
   var st = { open: false, anim: false, answers: [], draft: '', err: '', sending: false, done: get('session', 'done') === '1' };
   if (st.done) st.answers = QS.map(function () { return ''; });
@@ -95,9 +100,9 @@
     var step = st.answers.length, done = st.done || step >= QS.length, cur = QS[Math.min(step, QS.length - 1)];
     var html = '<style>' + css + '</style>';
     if (st.open) {
-      var log = '<div class="b op">' + (special ? 'PR TIMES のリリースをご覧いただき、ありがとうございます。' : 'ご覧いただき、ありがとうございます。') + '5つ入れていただくと、支援の詳細をすぐにメールでお送りします。</div>';
+      var log = '<div class="b op">' + (special ? 'PR TIMES のリリースをご覧いただき、ありがとうございます。' : 'ご覧いただき、ありがとうございます。') + 'ご会社名などを入れていただくと、支援の詳細をすぐにメールでお送りします。</div>';
       if (!st.done) {
-        st.answers.forEach(function (a, i) { log += '<div class="b op">' + QS[i].q + '</div><div class="b me">' + esc(a) + '</div>'; });
+        st.answers.forEach(function (a, i) { log += '<div class="b op">' + QS[i].q + '</div><div class="b me">' + (a === SKIP ? '（飛ばしました）' : esc(a)) + '</div>'; });
       }
       if (!done) {
         log += '<div class="b op">' + cur.q + '</div>';
@@ -109,6 +114,7 @@
         '<label for="ans">' + cur.label + '</label>' +
         '<div class="row"><input id="ans" name="' + cur.k + '" type="' + cur.type + '" placeholder="' + cur.ph + '" autocomplete="' + cur.ac + '" value="' + esc(st.draft) + '"' + (st.sending ? ' disabled' : '') + '>' +
         '<button type="submit" class="send" aria-label="送る"' + (st.sending ? ' disabled' : '') + '>' + ICON.arrow + '</button></div>' +
+        (cur.opt ? '<button type="button" class="sec" data-act="skip"' + (st.sending ? ' disabled' : '') + '>飛ばす</button>' : '') +
         '<div class="hp" aria-hidden="true"><label>空欄のまま<input id="website" tabindex="-1" autocomplete="off"></label></div>' +
         (st.err ? '<div class="err" role="alert">' + esc(st.err) + '</div>' : '') +
         (step === 0 ? '<div class="pp">ご入力の内容は、ご案内とご連絡にのみ使います。<a href="' + esc(CFG.privacyUrl) + '" target="_blank" rel="noopener">プライバシーポリシー</a></div>' : '') +
@@ -135,7 +141,7 @@
     QS.forEach(function (q, i) { data[q.k] = st.answers[i]; });
     fetch(CFG.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
       .then(function () {
-        st.sending = false; st.done = true; set('session', 'done', '1'); render();
+        st.sending = false; st.done = true; set('session', 'done', '1'); track('widget_submit', { campaign: attr.campaign || '' }); render();
       })
       .catch(function () {
         st.answers.pop();
@@ -151,31 +157,44 @@
     document.body.appendChild(host);
     root = host.attachShadow({ mode: 'open' });
 
+    function answer(v) {
+      var i = st.answers.length;
+      st.answers.push(v); st.draft = ''; st.err = '';
+      track('widget_answer', { step: i + 1, field: QS[i].k, skipped: v === SKIP });
+      if (st.answers.length >= QS.length) { submitAll(); return; }
+      render(); focusInput();
+    }
+    function close() {
+      track('widget_close', { step: st.done ? 'done' : st.answers.length + 1 });
+      st.open = false; set('session', 'closed', '1'); render();
+    }
+
     root.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('[data-act]');
       if (!a) return;
-      if (a.getAttribute('data-act') === 'open') { st.open = true; st.anim = true; render(); focusInput(); }
-      else { st.open = false; set('session', 'closed', '1'); render(); var f = root.querySelector('.fab'); if (f) f.focus(); }
+      var act = a.getAttribute('data-act');
+      if (act === 'open') { st.open = true; st.anim = true; track('widget_open', { how: 'button' }); render(); focusInput(); }
+      else if (act === 'skip') { if (!st.sending) answer(SKIP); }
+      else { close(); var f = root.querySelector('.fab'); if (f) f.focus(); }
     });
     root.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && st.open) { st.open = false; set('session', 'closed', '1'); render(); }
+      if (e.key === 'Escape' && st.open) close();
     });
     root.addEventListener('input', function (e) { if (e.target.id === 'ans') st.draft = e.target.value; });
     root.addEventListener('submit', function (e) {
       e.preventDefault();
       if (st.sending) return;
       var cur = QS[st.answers.length], v = st.draft.trim();
+      if (!v && cur.opt) { answer(SKIP); return; }
       if (!v) { st.err = cur.label + 'を入れてください。'; render(); focusInput(); return; }
       if (cur.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { st.err = 'メールアドレスの形を確かめてください。'; render(); focusInput(); return; }
       if (cur.type === 'tel' && !/^[0-9０-９+\-－()（）\s]{8,}$/.test(v)) { st.err = 'お電話番号の形を確かめてください。'; render(); focusInput(); return; }
-      st.answers.push(v.slice(0, 120)); st.draft = ''; st.err = '';
-      if (st.answers.length >= QS.length) { submitAll(); return; }
-      render(); focusInput();
+      answer(v.slice(0, 120));
     });
 
     render();
     if (autoOpen && !st.done) {
-      setTimeout(function () { if (!st.open) { st.open = true; st.anim = true; render(); } }, CFG.autoOpenDelayMs || 1200);
+      setTimeout(function () { if (!st.open) { st.open = true; st.anim = true; track('widget_open', { how: 'auto' }); render(); } }, CFG.autoOpenDelayMs || 1200);
     }
   }
 
